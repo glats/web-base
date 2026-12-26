@@ -15,7 +15,7 @@ Keep this application self-contained and domain-focused; add only behavior requi
 - Service: assembles handlers; only `cmd/web` assembles infrastructure and the server.
 - Common helpers: standard library, local trace context and zerolog.
 
-Depguard enforces these boundaries. Repository interfaces belong in `internal/adapter/repository.go`.
+`ddd-linter` (`make lint`) enforces these boundaries. Repository interfaces belong in `internal/adapter/repository.go`.
 
 ## Behavior and tools
 
