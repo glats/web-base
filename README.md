@@ -8,7 +8,7 @@ The conceptual architecture reference is [Go With The Domain](https://threedots.
 
 ## Requirements
 
-Go 1.25 or newer, **CGO enabled and a C compiler (`gcc`)**: dbmate's SQLite driver is `mattn/go-sqlite3`. The first
+Go 1.27.4 or newer, **CGO enabled and a C compiler (`gcc`)**: dbmate's SQLite driver is `mattn/go-sqlite3`. The first
 build compiles SQLite and takes one to two minutes; later builds are cached.
 
 ## Run
@@ -38,7 +38,7 @@ The image defaults to JSON logs and no demo users. Add `--env DB_SEED_ENABLED=tr
 to load example users; `--env LOG_PRETTY=true` enables readable terminal logs. Migrations always run before
 optional seeds. Host `.env` files are not loaded automatically or copied into the image.
 
-The multi-stage Dockerfile builds with Go 1.25.8 and CGO, then runs as UID/GID `10001:10001` in Debian slim
+The multi-stage Dockerfile builds with Go 1.27.4 and CGO, then runs as UID/GID `10001:10001` in Debian slim
 with compatible glibc. A new named volume inherits the writable `/data` directory from the image; an existing
 volume must already be writable for that UID/GID. The image contains the binary and its embedded templates/assets,
 not local databases, Git history or development tools. The 35-second stop timeout covers the application's
@@ -114,7 +114,7 @@ config/                     mockery.yaml, bobgen.yaml
 | `internal/common` | other `common` packages and `zerolog` |
 
 Concrete adapters and transport ports never import each other; only `cmd/` assembles. Application imports only
-the contracts-only adapter root, not concrete adapter subpackages. `task lint` enforces this with `depguard`.
+the contracts-only adapter root, not concrete adapter subpackages. `task lint` enforces this with `ddd-linter`.
 
 ## Application contracts
 
@@ -159,8 +159,8 @@ templates in `internal/port/web`, reusing the single-section pattern.
 
 Implement `adapter.UserRepository` in a new `internal/adapter/<tech>` package. Missing records return
 `user.NotFoundError`; duplicate IDs/emails return `user.AlreadyExistsError`. Preserve contexts and errors.
-The `ListUsers` handler sorts by name and ID, so repository order is unrestricted. Add a depguard rule and change
-the wiring in `cmd/web`; domain code does not change.
+The `ListUsers` handler sorts by name and ID, so repository order is unrestricted. Add any intentional exceptions
+to `.ddd-linter.yml` if needed and change the wiring in `cmd/web`; domain code does not change.
 
 ## Tasks
 

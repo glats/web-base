@@ -1,6 +1,6 @@
 module app.ddd
 
-go 1.25.8
+go 1.27.4
 
 require (
 	github.com/aarondl/opt v0.0.0-20250607033636-982744e1bd65
