@@ -12,8 +12,8 @@ Keep this application self-contained and domain-focused; add only behavior requi
 - Application: adapter-root contracts, domain and common helpers; no concrete adapter imports.
 - Transport ports: application and domain, with standard-library HTTP/templates/logging.
 - SQLite adapter: adapter-root contracts, domain, bob, opt, dbmate and the SQLite driver.
-- Service: assembles handlers; only `cmd/web` assembles infrastructure and the server.
-- Common helpers: standard library, local trace context and zerolog.
+- Service: assembles application handlers and runtime infrastructure connections for `cmd/web`.
+- Common helpers: standard library and local trace context.
 
 `ddd-linter` (`make lint`) enforces these boundaries. Repository interfaces belong in `internal/adapter/repository.go`.
 

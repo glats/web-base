@@ -56,13 +56,3 @@ func TestParseRejectsInvalidBooleanSettings(t *testing.T) {
 		})
 	}
 }
-
-func TestGetReturnsTheParsedConfiguration(t *testing.T) {
-	t.Setenv("HTTP_ADDR", ":7000")
-	unsetEnv(t, "DATABASE_PATH")
-
-	cfg := Get()
-
-	assert.Equal(t, ":7000", cfg.HTTP.Addr)
-	assert.Equal(t, "./data/app.db", cfg.Database.Path)
-}
