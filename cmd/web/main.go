@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net"
 	"net/http"
 	"os"
@@ -12,10 +13,8 @@ import (
 	"time"
 
 	"github.com/joho/godotenv"
-	"github.com/rs/zerolog/log"
 
 	"app.ddd/internal/adapter/config"
-	"app.ddd/internal/adapter/sqlite"
 	"app.ddd/internal/common/logger"
 	"app.ddd/internal/port/web"
 	"app.ddd/internal/service"
@@ -25,41 +24,36 @@ const shutdownTimeout = 30 * time.Second
 
 func main() {
 	if err := godotenv.Load(".env"); err != nil && !errors.Is(err, os.ErrNotExist) {
-		log.Fatal().Err(err).Msg("load .env")
+		slog.Error("load .env", "error", err)
+		os.Exit(1)
 	}
 
-	cfg := config.Get()
+	cfg, err := config.Parse()
+	if err != nil {
+		slog.Error("parse configuration", "error", err)
+		os.Exit(1)
+	}
 	if err := logger.Configure(cfg.Log.Level, cfg.Log.Pretty, os.Stderr); err != nil {
-		log.Fatal().Err(err).Str("level", cfg.Log.Level).Msg("parse LOG_LEVEL")
+		slog.Error("parse LOG_LEVEL", "level", cfg.Log.Level, "error", err)
+		os.Exit(1)
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 
-	err := run(ctx, cfg, func(addr net.Addr) { log.Info().Str("addr", addr.String()).Msg("listening") })
+	err = run(ctx, cfg, func(addr net.Addr) { slog.Info("listening", "addr", addr.String()) })
 	stop()
 	if err != nil {
-		log.Fatal().Err(err).Msg("web server stopped")
+		slog.Error("web server stopped", "error", err)
+		os.Exit(1)
 	}
 }
 
 func run(ctx context.Context, cfg config.Config, ready func(net.Addr)) error {
-	if err := sqlite.Migrate(cfg.Database.Path); err != nil {
-		return err
-	}
-
-	db, err := sqlite.Open(cfg.Database.Path)
+	runtime, err := service.OpenWeb(ctx, cfg)
 	if err != nil {
 		return err
 	}
-	defer func() { _ = db.Close() }()
-
-	if cfg.Seed.Enabled {
-		if err := sqlite.Seed(ctx, db); err != nil {
-			return err
-		}
-	}
-
-	application := service.NewApp(sqlite.NewUserRepository(db))
+	defer func() { _ = runtime.Close() }()
 
 	listener, err := net.Listen("tcp", cfg.HTTP.Addr)
 	if err != nil {
@@ -67,7 +61,7 @@ func run(ctx context.Context, cfg config.Config, ready func(net.Addr)) error {
 	}
 
 	server := &http.Server{
-		Handler:           web.NewHandler(application),
+		Handler:           web.NewHandler(runtime.App),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      30 * time.Second,

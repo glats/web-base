@@ -38,12 +38,3 @@ func Parse() (Config, error) {
 
 	return cfg, nil
 }
-
-func Get() Config {
-	cfg, err := Parse()
-	if err != nil {
-		panic(err)
-	}
-
-	return cfg
-}

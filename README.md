@@ -48,7 +48,7 @@ not local databases, Git history or development tools. The 35-second stop timeou
 |----------|---------|---------|
 | `HTTP_ADDR` | `:8080` | listen address |
 | `DATABASE_PATH` | `./data/app.db` | SQLite file; created and migrated at startup. Must not contain `?`, `#` or `%` |
-| `LOG_LEVEL` | `info` | minimum level for zerolog and slog (decorators log at `debug`) |
+| `LOG_LEVEL` | `info` | minimum level for slog (decorators log at `debug`) |
 | `LOG_PRETTY` | `false` | readable terminal output when true; JSON when false. `env.dist` sets true for local work |
 | `DB_SEED_ENABLED` | `false` | opt in to example users after migrations, before serving |
 
@@ -111,7 +111,7 @@ config/                     mockery.yaml, bobgen.yaml
 | `internal/service` | adapter-root contracts, `app`, `domain`, `common` |
 | `internal/adapter/sqlite` | adapter-root contracts, `domain`, bob, opt, dbmate, the SQLite driver |
 | `internal/adapter/config` | the env parser |
-| `internal/common` | other `common` packages and `zerolog` |
+| `internal/common` | other `common` packages |
 
 Concrete adapters and transport ports never import each other; only `cmd/` assembles. Application imports only
 the contracts-only adapter root, not concrete adapter subpackages. `task lint` enforces this with `ddd-linter`.
